@@ -1,0 +1,225 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { CheckCircle2, Loader2, ClipboardCheck, Sparkles } from "lucide-react"
+
+const analysisSteps = [
+  "Verificando disponibilidade...",
+  "Analisando perfil de trabalho...",
+  "Verificando tempo disponível...",
+  "Avaliando preferência de suporte...",
+  "Verificando motivação...",
+  "Analisando comprometimento...",
+  "Verificando disciplina...",
+  "Confirmando disponibilidade imediata...",
+]
+
+export default function ResultadoPage() {
+  const [stage, setStage] = useState<"complete" | "analyzing" | "success">("complete")
+  const [currentStep, setCurrentStep] = useState(0)
+  const [completedSteps, setCompletedSteps] = useState<number[]>([])
+
+  const startAnalysis = () => {
+    setStage("analyzing")
+    setCurrentStep(0)
+    setCompletedSteps([])
+  }
+
+  useEffect(() => {
+    if (stage !== "analyzing") return
+
+    if (currentStep < analysisSteps.length) {
+      const timer = setTimeout(() => {
+        setCompletedSteps(prev => [...prev, currentStep])
+        setCurrentStep(prev => prev + 1)
+      }, 800)
+      return () => clearTimeout(timer)
+    } else {
+      const timer = setTimeout(() => {
+        setStage("success")
+      }, 500)
+      return () => clearTimeout(timer)
+    }
+  }, [stage, currentStep])
+
+  const progressPercent = (completedSteps.length / analysisSteps.length) * 100
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#5A71F2]/5 via-background to-[#5A71F2]/10 flex flex-col">
+      {/* Header */}
+      <header className="w-full py-6 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-[#5A71F2] flex items-center justify-center">
+              <span className="text-white font-bold text-lg">T</span>
+            </div>
+            <span className="text-xl font-bold text-foreground">Trampper</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 flex items-center justify-center px-4 pb-12">
+        <div className="max-w-md w-full space-y-8 text-center">
+          
+          {/* Stage 1: Teste Completo */}
+          {stage === "complete" && (
+            <Card className="border-[#5A71F2]/20 bg-white/80 backdrop-blur-sm shadow-xl overflow-hidden">
+              <div className="h-2 bg-[#5A71F2]" />
+              <CardContent className="p-8 space-y-6">
+                <div className="w-20 h-20 mx-auto rounded-full bg-[#5A71F2]/10 flex items-center justify-center">
+                  <ClipboardCheck className="w-12 h-12 text-[#5A71F2]" />
+                </div>
+
+                <div className="space-y-3">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                    Teste Completo!
+                  </h1>
+                  <p className="text-muted-foreground">
+                    Você respondeu todas as 8 perguntas.
+                  </p>
+                </div>
+
+                <div className="bg-[#5A71F2]/5 rounded-xl p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Respostas preenchidas:</span>
+                    <span className="text-[#5A71F2] font-bold text-lg">8/8</span>
+                  </div>
+                </div>
+
+                <p className="text-sm text-muted-foreground">
+                  Clique no botão abaixo para enviar suas respostas e descobrir se você está apto(a) para ser um Assistente Online Trampper.
+                </p>
+
+                <Button 
+                  size="lg" 
+                  onClick={startAnalysis}
+                  className="w-full bg-[#5A71F2] hover:bg-[#4A61E2] text-white font-semibold py-6 text-lg rounded-xl shadow-lg shadow-[#5A71F2]/25 transition-all hover:shadow-xl hover:shadow-[#5A71F2]/30"
+                >
+                  Enviar Teste
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Stage 2: Analisando */}
+          {stage === "analyzing" && (
+            <Card className="border-[#5A71F2]/20 bg-white/80 backdrop-blur-sm shadow-xl overflow-hidden">
+              <div className="h-2 bg-muted overflow-hidden">
+                <div 
+                  className="h-full bg-[#5A71F2] transition-all duration-500 ease-out"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              <CardContent className="p-8 space-y-6">
+                <div className="w-20 h-20 mx-auto rounded-full bg-[#5A71F2]/10 flex items-center justify-center">
+                  <Loader2 className="w-12 h-12 text-[#5A71F2] animate-spin" />
+                </div>
+
+                <div className="space-y-2">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                    Analisando Respostas
+                  </h1>
+                  <p className="text-muted-foreground">
+                    Aguarde enquanto verificamos seu perfil...
+                  </p>
+                </div>
+
+                {/* Analysis Steps */}
+                <div className="space-y-3 text-left">
+                  {analysisSteps.map((step, index) => (
+                    <div 
+                      key={index}
+                      className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-300 ${
+                        completedSteps.includes(index)
+                          ? "bg-green-50 border border-green-200"
+                          : index === currentStep
+                          ? "bg-[#5A71F2]/5 border border-[#5A71F2]/20"
+                          : "bg-muted/30 opacity-50"
+                      }`}
+                    >
+                      {completedSteps.includes(index) ? (
+                        <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
+                      ) : index === currentStep ? (
+                        <Loader2 className="w-5 h-5 text-[#5A71F2] animate-spin flex-shrink-0" />
+                      ) : (
+                        <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 flex-shrink-0" />
+                      )}
+                      <span className={`text-sm ${
+                        completedSteps.includes(index)
+                          ? "text-green-700 font-medium"
+                          : index === currentStep
+                          ? "text-[#5A71F2] font-medium"
+                          : "text-muted-foreground"
+                      }`}>
+                        {step}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Progress Text */}
+                <p className="text-sm text-muted-foreground">
+                  {completedSteps.length} de {analysisSteps.length} verificações concluídas
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Stage 3: Sucesso */}
+          {stage === "success" && (
+            <Card className="border-[#5A71F2]/20 bg-white/80 backdrop-blur-sm shadow-xl overflow-hidden">
+              <div className="h-2 bg-green-500" />
+              <CardContent className="p-8 space-y-6">
+                <div className="relative">
+                  <div className="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center">
+                    <CheckCircle2 className="w-12 h-12 text-green-500" />
+                  </div>
+                  <div className="absolute -top-1 -right-4">
+                    <Sparkles className="w-8 h-8 text-[#5A71F2] animate-pulse" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-green-600 uppercase tracking-wide">
+                    Análise Concluída
+                  </p>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                    Parabéns!
+                  </h1>
+                  <p className="text-muted-foreground">
+                    Seu teste foi analisado com sucesso.
+                  </p>
+                </div>
+
+                <div className="bg-[#5A71F2]/5 rounded-xl p-4">
+                  <p className="text-sm text-muted-foreground">
+                    Clique no botão abaixo para ver o resultado completo da sua análise e descobrir os próximos passos.
+                  </p>
+                </div>
+
+                <a 
+                  href="https://gfcdigital.wixsite.com/website-5/pr%C3%A9-parab%C3%A9ns"
+                  className="w-full"
+                >
+                  <Button 
+                    size="lg" 
+                    className="w-full bg-[#5A71F2] hover:bg-[#4A61E2] text-white font-semibold py-6 text-lg rounded-xl shadow-lg shadow-[#5A71F2]/25 transition-all hover:shadow-xl hover:shadow-[#5A71F2]/30"
+                  >
+                    Ver meu resultado
+                  </Button>
+                </a>
+
+                <p className="text-xs text-muted-foreground">
+                  Você será redirecionado para ver seu resultado personalizado.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
